@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ماجراجویی کوچولوها</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap');
+*{box-sizing:border-box}body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:linear-gradient(#8edcff,#e9f9ff);color:#18334d;overflow:hidden}
+#game{position:fixed;inset:0}canvas{display:block}
+.hud{position:fixed;top:12px;right:12px;left:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:2}.pill{background:#ffffffdf;border:2px solid #fff;border-radius:18px;padding:8px 14px;font-weight:900;box-shadow:0 4px 12px #39749a25}.pill span{color:#e99a00}
+.panel{position:fixed;z-index:3;inset:0;display:grid;place-items:center;background:#14324b55;padding:18px}.card{width:min(440px,100%);background:#fff;border-radius:28px;padding:25px;text-align:center;box-shadow:0 15px 50px #173a5b44}.card h1{font-size:clamp(25px,7vw,36px);margin:5px 0;color:#176c9d}.card p{line-height:1.9;margin:8px 0 18px}.btn{border:0;border-radius:16px;background:#ffb52e;color:#543300;font:900 17px Vazirmatn,Tahoma;padding:12px 22px;cursor:pointer;box-shadow:0 4px 0 #d98b0b;margin:4px}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #d98b0b}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.choice{background:#e8f6ff;border:2px solid #b8e3f8;border-radius:15px;padding:12px;font:800 17px Vazirmatn;cursor:pointer;color:#174e70}.choice:hover{background:#d3efff}.hidden{display:none!important}.hint{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#ffffffdf;padding:8px 14px;border-radius:15px;font-size:13px;font-weight:800;z-index:2;white-space:nowrap}
+.controls{position:fixed;bottom:55px;left:18px;display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:48px 48px;gap:5px;z-index:2}.controls button{border:0;border-radius:15px;background:#ffffffcc;font-size:22px;font-weight:900;color:#176c9d;box-shadow:0 3px 8px #24516b33;touch-action:none}.controls .up{grid-column:2}.controls .left{grid-column:1;grid-row:2}.controls .down{grid-column:2;grid-row:2}.controls .right{grid-column:3;grid-row:2}
+@media(min-width:800px){.controls{opacity:.55}}
+</style></head>
+<body><div id="game"></div>
+<div class="hud"><div class="pill">⭐ ستاره‌ها: <span id="score">۰</span></div><div class="pill">مرحله: <span id="level">۱</span> از ۵</div></div>
+<div class="hint" id="hint">با کلیدهای جهت‌دار یا دکمه‌ها حرکت کن و ستاره‌ها را پیدا کن!</div>
+<div class="controls"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div>
+<div class="panel" id="welcome"><div class="card"><div style="font-size:55px">🧒🌈</div><h1>ماجراجویی کوچولوها</h1><p>به جزیره‌ی رنگارنگ خوش آمدی! حرکت کن، ستاره‌ها را جمع کن و با جواب دادن به سؤال‌های بامزه، مرحله‌ها را پشت سر بگذار.</p><button class="btn" id="start">شروع ماجراجویی 🚀</button></div></div>
+<div class="panel hidden" id="quiz"><div class="card"><div style="font-size:38px">🧠✨</div><h1 id="question">آماده‌ای؟</h1><div class="choices" id="choices"></div><p id="feedback"></p></div></div>
+<div class="panel hidden" id="finish"><div class="card"><div style="font-size:58px">🏆🎉</div><h1>آفرین قهرمان!</h1><p>تو همه‌ی مرحله‌ها را با موفقیت گذراندی. ستاره‌های دانایی مال توست!</p><button class="btn" onclick="location.reload()">بازی دوباره 🔄</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const host=document.querySelector('#game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x91dcff);scene.fog=new THREE.Fog(0x91dcff,18,42);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);camera.position.set(0,8,12);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x75a5b4,2));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-5,10,7);sun.castShadow=true;scene.add(sun);
+const mat=(c,r=.7)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const ground=new THREE.Mesh(new THREE.CylinderGeometry(11,11,1,64),mat(0x64c96d));ground.position.y=-.55;ground.receiveShadow=true;scene.add(ground);
+const path=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.8,.12,48),mat(0x9be58a));path.position.y=.02;scene.add(path);
+for(let i=0;i<22;i++){let a=i/22*Math.PI*2,r=8.5+Math.sin(i*8)*.5;let tree=new THREE.Group();let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.24,1,8),mat(0x986039));trunk.position.y=.5;tree.add(trunk);let crown=new THREE.Mesh(new THREE.SphereGeometry(.75,12,10),mat([0x38ad64,0x55c77a,0x2d9d59][i%3]));crown.position.y=1.35;tree.add(crown);tree.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scene.add(tree)}
+for(let i=0;i<10;i++){let cloud=new THREE.Mesh(new THREE.SphereGeometry(.65+Math.random()*.4,12,10),mat(0xffffff));cloud.position.set((Math.random()-.5)*24,5+Math.random()*3,(Math.random()-.5)*20);scene.add(cloud)}
+const hero=new THREE.Group();const body=new THREE.Mesh(new THREE.SphereGeometry(.55,24,18),mat(0xffc247));body.scale.y=1.25;body.position.y=.7;body.castShadow=true;hero.add(body);
+const face=new THREE.Mesh(new THREE.SphereGeometry(.42,24,18),mat(0xffd6a5));face.position.set(0,1.05,.34);hero.add(face);
+for(const x of [-.15,.15]){let eye=new THREE.Mesh(new THREE.SphereGeometry(.045,12,8),mat(0x24364a));eye.position.set(x,1.12,.72);hero.add(eye)}
+const cap=new THREE.Mesh(new THREE.SphereGeometry(.36,18,10,0,Math.PI*2,0,Math.PI/2),mat(0x3989e8));cap.position.y=1.43;hero.add(cap);hero.position.set(0,0,0);scene.add(hero);
+const starMat=mat(0xffdf36,.25),stars=[];for(let i=0;i<5;i++){let s=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,0),starMat);let a=i/5*Math.PI*2;s.position.set(Math.cos(a)*5,.9,Math.sin(a)*5);s.castShadow=true;scene.add(s);stars.push(s)}
+const keys={};let score=0,level=1,paused=true,quizOpen=false;const questions=[
+['کدام حیوان می‌گوید «میو»؟',['گربه','سگ','گاو','اسب'],0],
+['۲ + ۳ چند می‌شود؟',['۴','۵','۶','۷'],1],
+['کدام‌یک ریشه‌ی خوراکی است؟',['کاهو','هویج','سیب','گوجه'],1],
+['رنگ برگ بیشتر گیاهان چیست؟',['آبی','بنفش','سبز','قرمز'],2],
+['کدام وسیله برای نوشتن است؟',['قاشق','مداد','توپ','لیوان'],1]
+];
+const fa=n=>String(n).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);function updateHud(){document.querySelector('#score').textContent=fa(score);document.querySelector('#level').textContent=fa(level)}
+function showQuiz(){paused=true;quizOpen=true;let q=questions[level-1];document.querySelector('#question').textContent=q[0];document.querySelector('#feedback').textContent='یکی از جواب‌ها را انتخاب کن:';let box=document.querySelector('#choices');box.innerHTML='';q[1].forEach((v,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=v;b.onclick=()=>{if(i===q[2]){score+=2;document.querySelector('#feedback').textContent='آفرین! جواب درست بود ⭐';}else document.querySelector('#feedback').textContent='تلاش خوبی بود! جواب درست: '+q[1][q[2]];updateHud();setTimeout(()=>{document.querySelector('#quiz').classList.add('hidden');quizOpen=false;if(level===5)document.querySelector('#finish').classList.remove('hidden');else{level++;updateHud();paused=false;document.querySelector('#hint').textContent='عالی بود! ستاره‌ی بعدی را پیدا کن.'}},1100)};box.appendChild(b)});document.querySelector('#quiz').classList.remove('hidden')}
+document.querySelector('#start').onclick=()=>{document.querySelector('#welcome').classList.add('hidden');paused=false};
+function setDir(d,on){keys[d]=on}document.querySelectorAll('[data-dir]').forEach(b=>{let d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();setDir(d,true)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>setDir(d,false)))});
+addEventListener('keydown',e=>{let m={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(m[e.key])keys[m[e.key]]=true});addEventListener('keyup',e=>{let m={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(m[e.key])keys[m[e.key]]=false});
+function animate(t){requestAnimationFrame(animate);if(!paused){let v=.105;if(keys.up)hero.position.z-=v;if(keys.down)hero.position.z+=v;if(keys.left)hero.position.x-=v;if(keys.right)hero.position.x+=v;hero.position.x=THREE.MathUtils.clamp(hero.position.x,-9,9);hero.position.z=THREE.MathUtils.clamp(hero.position.z,-9,9);hero.rotation.y=Math.atan2(keys.left?-.1:keys.right?.1:0,1);stars.forEach((s,i)=>{s.rotation.y+=.025;s.position.y=.9+Math.sin(t*.002+i)*.15;if(s.visible&&hero.position.distanceTo(s.position)<.95){s.visible=false;score++;updateHud();if(score%1===0&&level<=5){setTimeout(()=>{if(!paused&&level<=5)showQuiz()},350)}}})}
+camera.position.x+=(hero.position.x*.32-camera.position.x)*.04;camera.position.z+=(hero.position.z+10-camera.position.z)*.04;camera.lookAt(hero.position.x,0,hero.position.z);renderer.render(scene,camera)}
+animate(0);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
