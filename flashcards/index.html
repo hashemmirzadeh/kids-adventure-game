@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff8e9"><title>شکارچی اُ استثنا | بازی فلش‌کارتی</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap');
+:root{--ink:#403650;--cream:#fff8e9;--gold:#e5ad38;--green:#32a66a;--red:#df6c68}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:14px;background:radial-gradient(ellipse at 50% 0%,#fff 0,#fff8e9 42%,#e9f7e9 100%);font-family:Vazirmatn,Tahoma,sans-serif;color:var(--ink)}
+.app{max-width:980px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.mascot{font-size:clamp(38px,7vw,68px);filter:drop-shadow(0 5px 3px #0001)}h1{text-align:center;color:#986a1b;font-size:clamp(25px,5vw,40px);margin:7px 0 0}.subtitle{text-align:center;color:#756d7e;margin:3px 0 14px;font-weight:600}.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}.pill{background:#fff;border:2px solid #f0dfb8;border-radius:24px;padding:8px 16px;font-weight:800;box-shadow:0 3px 0 #e9dfcb}.guide{max-width:760px;margin:12px auto 18px;text-align:center;line-height:1.9;background:#fff;border:2px dashed #e6c46e;border-radius:18px;padding:12px 15px}.guide strong{color:#bb453f}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.tile{height:205px;perspective:1000px;cursor:pointer;outline:none}.inner{height:100%;position:relative;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.75,.2,1)}.tile.flipped .inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;overflow:hidden;border:3px solid #fff;box-shadow:0 6px 0 #d9d4e4,0 10px 18px #665b7b22;display:flex;flex-direction:column;align-items:center;justify-content:center}.front{background:var(--bg)}.art{font-size:clamp(58px,8vw,82px);height:125px;display:grid;place-items:center;filter:drop-shadow(0 5px 2px #0001)}.tap{font-size:13px;font-weight:800;color:#71618e;padding:5px}.back{transform:rotateY(180deg);background:linear-gradient(145deg,#fff8df,#fff);padding:12px;gap:8px}.word{font-size:clamp(24px,3.3vw,32px);font-weight:900;color:#293d76}.word .v{color:#df5148}.question{text-align:center;font-size:14px;font-weight:700}.answers{display:flex;gap:9px;width:100%;margin-top:5px}.answer{border:0;border-radius:14px;padding:10px 5px;flex:1;font-family:inherit;font-weight:900;font-size:17px;cursor:pointer;color:#fff}.yes{background:#2eaa6b}.no{background:#e5a83b;color:#503b14}.answer:disabled{opacity:.55}.tile.done .face{border-color:#52bd7d}.tile.done{cursor:default}.feedback{min-height:34px;text-align:center;margin:18px 0 8px;font-size:17px;font-weight:900}.actions{text-align:center;margin:12px}.btn{border:0;border-radius:24px;padding:12px 21px;margin:5px;background:#8064bd;color:#fff;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 4px 0 #604b91}.btn.gold{background:#e8ad39;color:#493718;box-shadow:0 4px 0 #bd8520}.finish{display:none;text-align:center;background:#fff;border:2px solid #f0d99f;border-radius:22px;padding:20px;margin:16px auto;max-width:520px;box-shadow:0 10px 30px #0001}.trophy{font-size:46px}.note{font-size:12px;color:#777;text-align:center;margin:12px auto;max-width:700px;line-height:1.8}
+@media(max-width:680px){body{padding:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.tile{height:190px}.art{height:112px}.face{border-radius:18px}.guide{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.inner{transition:none}}
+</style></head>
+<body><main class="app">
+<header><div class="top"><span class="mascot">🧒🏻</span><span class="mascot">🌞</span><span class="mascot">👧🏻</span></div><h1>شکارچی اُ استثنا</h1><p class="subtitle">بازی فلش‌کارتی فارسی | کلاس اول ابتدایی</p></header>
+<div class="stats"><div class="pill">⭐ امتیاز: <span id="score">۰</span></div><div class="pill">🟢 پیدا شده: <span id="count">۰</span> از ۶</div></div>
+<div class="guide">کارت‌ها را لمس کن تا برگردند و کلمه را ببینی و بشنوی.<br>بعد انتخاب کن: آیا حرف <strong>«و» صدای «اُ»</strong> می‌دهد؟</div>
+<section class="grid" id="grid" aria-label="فلش کارت ها"></section>
+<div class="feedback" id="feedback" aria-live="polite">۶ کلمهٔ دارای صدای اُ را پیدا کن! ✨</div>
+<div class="finish" id="finish"><div class="trophy">🏆 🌟 🎉</div><h2>آفرین قهرمان!</h2><p>همهٔ کلمه‌های دارای صدای اُ را پیدا کردی.</p><p id="finalscore"></p></div>
+<div class="actions"><button class="btn gold" id="help">🔊 شنیدن راهنما</button><button class="btn" id="reset">↻ شروع دوباره</button></div>
+<p class="note">راهنمای آموزشی: در این بازی «و» در واژه‌هایی مانند خود، خورشید و خروس صدای اُ دارد. در «خرگوش»، «و» صدای او می‌دهد و در «خیار» صدای اُ شنیده نمی‌شود.</p>
+</main>
+<script>
+const DATA=[
+ {word:'خود',emoji:'🧒',good:true,bg:'#fff0d9',say:'خود'},
+ {word:'خورشید',emoji:'☀️',good:true,bg:'#e6f4ff',say:'خورشید'},
+ {word:'خروس',emoji:'🐓',good:true,bg:'#fce8ee',say:'خروس'},
+ {word:'خوشه',emoji:'🌾',good:true,bg:'#e9f7e8',say:'خوشه'},
+ {word:'خوراک',emoji:'🍲',good:true,bg:'#f1eaff',say:'خوراک'},
+ {word:'خوردن',emoji:'🍽️',good:true,bg:'#fff2df',say:'خوردن'},
+ {word:'خیار',emoji:'🥒',good:false,bg:'#e8f6f5',say:'خیار'},
+ {word:'خرگوش',emoji:'🐰',good:false,bg:'#f4eafa',say:'خرگوش'}
+];
+let score=0,found=0;const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+function speak(t){if(!('speechSynthesis'in window)){document.getElementById('feedback').textContent='صدای فارسی در این مرورگر در دسترس نیست؛ می‌توانی کلمه‌ها را بخوانی.';return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fa-IR';u.rate=.82;u.pitch=1.05;speechSynthesis.speak(u)}
+function markedWord(w){return w.replace('و','<span class="v">و</span>')}
+function makeCard(d){const el=document.createElement('article');el.className='tile';el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','کارت '+d.word);el.innerHTML=`<div class="inner"><div class="face front" style="--bg:${d.bg}"><div class="art" aria-hidden="true">${d.emoji}</div><div class="tap">برای دیدن کلمه لمس کن 👆</div></div><div class="face back"><div class="word">${markedWord(d.word)}</div><div class="question">آیا «و» صدای اُ می‌دهد؟</div><div class="answers"><button class="answer yes" type="button">بله</button><button class="answer no" type="button">خیر</button></div></div></div>`;
+function flip(){if(el.classList.contains('done'))return;if(!el.classList.contains('flipped')){el.classList.add('flipped');speak(d.say)}}
+el.addEventListener('click',e=>{if(e.target.closest('.answer'))return;flip()});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}});
+el.querySelector('.yes').addEventListener('click',e=>{e.stopPropagation();answer(d,true,el)});el.querySelector('.no').addEventListener('click',e=>{e.stopPropagation();answer(d,false,el)});return el}
+function answer(d,choice,el){if(el.classList.contains('done'))return;if(choice===d.good){if(d.good){score+=10;found++;el.classList.add('done');el.querySelectorAll('button').forEach(b=>b.disabled=true);document.getElementById('feedback').textContent='آفرین! صدای اُ را درست پیدا کردی! ⭐';}else{document.getElementById('feedback').textContent='درست است؛ اما این کارت جزو شش پاسخ هدف نیست. 👏';} }else{document.getElementById('feedback').textContent=d.good?'یک بار دیگر گوش کن؛ این کلمه صدای اُ دارد. 💛':'آفرین، این کلمه صدای اُ ندارد. یک بار دیگر امتحان کن!';el.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:260});}
+document.getElementById('score').textContent=fa(score);document.getElementById('count').textContent=fa(found);if(found===6)document.getElementById('finish').style.display='block';}
+function render(){const grid=document.getElementById('grid');grid.innerHTML='';DATA.forEach(d=>grid.appendChild(makeCard(d)))}
+document.getElementById('help').onclick=()=>speak('کارت‌ها را لمس کن. کلمه را گوش کن. اگر و صدای اُ می‌دهد، بله را انتخاب کن. اگر صدای دیگری دارد، خیر را انتخاب کن.');
+document.getElementById('reset').onclick=()=>{score=0;found=0;document.getElementById('score').textContent='۰';document.getElementById('count').textContent='۰';document.getElementById('feedback').textContent='۶ کلمهٔ دارای صدای اُ را پیدا کن! ✨';document.getElementById('finish').style.display='none';if('speechSynthesis'in window)speechSynthesis.cancel();render()};render();
+</script></body></html>
