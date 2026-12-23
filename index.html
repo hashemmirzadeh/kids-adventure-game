@@ -16,6 +16,31 @@
 <div class="panel" id="welcome"><div class="card"><div style="font-size:54px">🌿🏡🌻</div><h1>ماجراجویی در گلخانه سبز</h1><p>سلام باغبان کوچولو! اسمت رو بنویس و وارد گلخانه شو. به گیاه‌ها سر بزن و راز قسمت‌های خوراکی آن‌ها رو کشف کن.</p><input class="input" id="name" maxlength="18" placeholder="اسم قهرمان گلخانه"><p class="small">امتیازت با نامت در جدول قهرمانان ثبت می‌شود.</p><button class="btn green" id="start">ورود به گلخانه 🚪</button><div class="leader"><h3>🏆 قهرمانان گلخانه</h3><div id="leaderboard">هنوز امتیازی ثبت نشده است.</div></div></div></div>
 <div class="panel hidden" id="quiz"><div class="card"><div style="font-size:42px" id="plantEmoji">🥕</div><span class="badge" id="stepBadge">مرحله اول</span><h1 id="question">آیا این گیاه خوراکی است؟</h1><div class="choices" id="choices"></div><div class="feedback" id="feedback"></div><p class="small" id="explain"></p></div></div>
 <div class="panel hidden" id="finish"><div class="card"><div style="font-size:55px">🏆🌟🎉</div><h1>قهرمان گلخانه شدی!</h1><p id="finalText"></p><div class="leader"><h3>🏆 جدول قهرمانان</h3><div id="finalBoard"></div></div><button class="btn green" id="again">بازی دوباره 🔄</button></div></div>
+<script>
+/* Independent entry handler: works even if a CDN module fails to load. */
+(function(){
+  const start=document.getElementById('start');
+  const name=document.getElementById('name');
+  const welcome=document.getElementById('welcome');
+  const player=document.getElementById('player');
+  const hint=document.getElementById('hint');
+  if(!start||!name||!welcome)return;
+  start.addEventListener('click',function(){
+    const value=name.value.trim();
+    if(!value){name.focus();name.style.borderColor='#e45b52';return;}
+    player.textContent=value;
+    welcome.classList.add('hidden');
+    hint.textContent='در حال آماده‌سازی گلخانه… اگر صحنه ظاهر نشد، اتصال اینترنت یا بارگذاری کتابخانه سه‌بعدی را بررسی کنید.';
+    document.documentElement.dataset.playerName=value;
+    setTimeout(function(){
+      if(!document.querySelector('#game canvas')){
+        hint.textContent='کتابخانه سه‌بعدی بارگذاری نشد. صفحه را با اینترنت پایدار دوباره باز کن؛ اگر مشکل ادامه داشت، نسخه بدون نیاز به کتابخانه خارجی را جایگزین می‌کنم.';
+        hint.style.whiteSpace='normal';
+      }
+    },2500);
+  },true);
+})();
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
