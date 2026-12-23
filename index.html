@@ -48,7 +48,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDatabase, ref, push, get, query, orderByChild, limitToLast } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 const $=s=>document.querySelector(s), fa=n=>String(n).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
-const plantPhotos=['https://commons.wikimedia.org/wiki/Special:FilePath/Carrot.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Beet%20root.JPG?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Radish.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Turnip.JPG?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Celery.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Rhubarb.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Asparagus.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Artichoke%20flower%20and%20veggies.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Spinach.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Lettuce.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Mentha_spicata.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Basil.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Tomato.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Cucumber.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Aubergine.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Capsicum_annuum_fruits_IMGP0049.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Nerium_oleander.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Dieffenbachia.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Toxicodendron_radicans.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Amaranthus_tricolor.jpg?width=700'];
+const plantPhotos=['https://commons.wikimedia.org/wiki/Special:FilePath/Carrot.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Beet%20root.JPG?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Radish.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Turnip.JPG?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Celery.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Rhubarb.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Closeup_of_asparagus_tips.jpg?width=1200','https://commons.wikimedia.org/wiki/Special:FilePath/Artichoke%20flower%20and%20veggies.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Spinach.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Lettuce.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Mentha_spicata.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Basil.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Tomato.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Cucumber.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Aubergine.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Capsicum_annuum_fruits_IMGP0049.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Nerium_oleander.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Dieffenbachia.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Toxicodendron_radicans.jpg?width=700','https://commons.wikimedia.org/wiki/Special:FilePath/Amaranthus_tricolor.jpg?width=700'];
 const plants=[
 ['هویج','🥕',true,'ریشه','هویج را از ریشه‌ی گیاه به دست می‌آوریم.'],['چغندر','🫜',true,'ریشه','قسمت گوشتی زیر خاک، ریشه‌ی خوراکی چغندر است.'],['تربچه','🌱',true,'ریشه','تربچه یک ریشه‌ی خوراکی است.'],['شلغم','🥬',true,'ریشه','قسمت زیر خاک شلغم خوراکی است.'],
 ['کرفس','🥬',true,'ساقه','بخش گوشتی و ترد کرفس، ساقه‌ی آن است.'],['ریواس','🌿',true,'ساقه','دمبرگ گوشتی ریواس را می‌خوریم؛ در آموزش دبستان در گروه ساقه قرار می‌گیرد.'],['مارچوبه','🌱',true,'ساقه','ساقه‌های جوان مارچوبه خوراکی هستند.'],['کنگر','🌿',true,'ساقه','قسمت‌های جوان و ساقه‌ی کنگر پس از آماده‌سازی خوراکی‌اند.'],
@@ -64,6 +64,42 @@ scene.add(new THREE.HemisphereLight(0xf4fff8,0x78966d,2.7));let sun=new THREE.Di
 const material=(c,r=.78)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 function box(w,h,d,c,x,y,z){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 const floor=box(22,.35,18,0x83c77c,0,-.25,0);
+// New greenhouse look: warm stone paths, colorful side gardens and timber details.
+const stoneMat=[0xd9c7a2,0xe8d8b8,0xcab58e].map(c=>material(c,.92));
+for(let side of [-1,1]){
+  const path=new THREE.Mesh(new THREE.BoxGeometry(1.25,.045,17.4),material(0xb9a98b,.95));
+  path.position.set(side*10.05,-.045,0);scene.add(path);
+  for(let n=0;n<18;n++){
+    const tile=new THREE.Mesh(new THREE.BoxGeometry(.48,.055,.72),stoneMat[(n+(side>0?1:0))%3]);
+    tile.position.set(side*10.05,-.005,-8.1+n*.94);tile.rotation.y=(n%2?-.05:.05);scene.add(tile);
+  }
+  const bed=new THREE.Mesh(new THREE.BoxGeometry(.62,.42,15.8),material(0x80553a));
+  bed.position.set(side*10.55,.18,0);bed.castShadow=true;scene.add(bed);
+  const soil=new THREE.Mesh(new THREE.BoxGeometry(.58,.08,15.65),material(0x493522));
+  soil.position.set(side*10.55,.43,0);scene.add(soil);
+  for(let n=0;n<22;n++){
+    const z=-7.5+n*.71, flowerColor=[0xf2bd42,0xe8799b,0x9b83d8,0xf6f0dc][n%4];
+    const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.42,7),material(0x39834a));
+    stem.position.set(side*10.55,.68,z);scene.add(stem);
+    const bloom=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),material(flowerColor));
+    bloom.position.set(side*10.55,.91,z);bloom.scale.set(1,1.15,1);scene.add(bloom);
+    const leaf=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),material(0x4c9a50));
+    leaf.scale.set(1.8,.45,.8);leaf.position.set(side*10.43,.68,z+.12);scene.add(leaf);
+  }
+}
+// Decorative greenhouse rafters and warm hanging lamps.
+for(let x=-9;x<=9;x+=3){
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(.13,.16,17.2),material(0x527b62));
+  beam.position.set(x,6.45,0);beam.castShadow=true;scene.add(beam);
+}
+for(let x of [-7,-2,3,8]){
+  const cable=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.85,8),material(0x526653));
+  cable.position.set(x,5.95,0);scene.add(cable);
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),new THREE.MeshStandardMaterial({color:0xffe6a1,emissive:0xffc65c,emissiveIntensity:.75,roughness:.25}));
+  lamp.position.set(x,5.48,0);scene.add(lamp);
+  const glow=new THREE.PointLight(0xffd88a,.55,5);glow.position.set(x,5.35,0);scene.add(glow);
+}
+
 for(let z of [-8.7,8.7])box(22,.18,.18,0x5b8d67,0,3.8,z);
 for(let x of [-10.8,10.8])box(.18,7.6,18,0x5b8d67,x,3.8,0);
 // Greenhouse glass roof and ribs
